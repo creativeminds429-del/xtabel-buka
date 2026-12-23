@@ -431,12 +431,20 @@ async function placeOrder() {
 }
 
 async function trackOrder() {
-  const input = document.getElementById("track-order-id");
-  const result = document.getElementById("track-result");
+  const input =
+    document.getElementById("track-order-id") ||
+    document.getElementById("trackOrderId");
+  const result =
+    document.getElementById("track-result") ||
+    document.getElementById("trackResult");
+
   if (!input || !result) return;
 
   const orderId = (input.value || "").trim().toUpperCase();
-  if (!orderId) return;
+  if (!orderId) {
+    result.innerHTML = `<span style="color:#ff9900;">Please enter your Order ID (e.g. XB-1042).</span>`;
+    return;
+  }
 
   result.innerHTML = "Checking order status...";
   try {
@@ -445,16 +453,25 @@ async function trackOrder() {
       { cache: "no-store" }
     );
     const data = await res.json();
-    if (!data.found) {
+
+    if (!data.found && !data.status) {
       result.innerHTML = `<span style="color:#dc2626;">Order <strong>${orderId}</strong> not found.</span>`;
       return;
     }
+
+    const displayStatus = data.status || "Pending";
+    const displayId = data.orderId || orderId;
+    const detailsLine = data.items
+      ? `<small>${data.items} | ₦${Number(data.total || 0).toLocaleString()}</small>`
+      : "";
+
     result.innerHTML = `
-      <div style="padding:12px;background:#f9fafb;border-radius:8px;text-align:left;">
-        <strong>${data.orderId}</strong> — <span style="color:#16a34a;font-weight:700;">${data.status}</span><br />
-        <small>${data.items} | ₦${Number(data.total || 0).toLocaleString()}</small>
+      <div style="padding:12px;background:#f9fafb;border-radius:8px;text-align:left;color:#111;">
+        <strong>${displayId}</strong> — <span style="color:#16a34a;font-weight:700;">${displayStatus}</span><br />
+        ${detailsLine}
       </div>`;
-  } catch {
+  } catch (err) {
+    console.error("Track order error:", err);
     result.innerHTML = `<span style="color:#dc2626;">Could not check status right now.</span>`;
   }
 }
