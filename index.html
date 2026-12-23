@@ -235,6 +235,32 @@
     <div class="footer-bottom">
       <p>© 2026 Xtabel Buka. All rights reserved.</p>
     </div>
+    <!-- Track Your Order Section -->
+<section id="track-order" style="max-width: 600px; margin: 40px auto; padding: 24px; background: #161616; border: 1px solid #333; border-radius: 12px; text-align: center;">
+  <h2 style="color: #fff; margin-bottom: 8px;">Track Your Order</h2>
+  <p style="color: #aaa; font-size: 14px; margin-bottom: 16px;">
+    Enter your Order ID (e.g., <strong>XB-1042</strong>) to see live kitchen status.
+  </p>
+
+  <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
+    <input
+      type="text"
+      id="trackOrderId"
+      placeholder="Enter Order ID (e.g. XB-1042)"
+      style="flex: 1; min-width: 200px; padding: 12px; border-radius: 8px; border: 1px solid #444; background: #0f0f0f; color: #fff; font-size: 15px;"
+    />
+    <button
+      type="button"
+      id="trackOrderBtn"
+      onclick="trackOrder()"
+      style="padding: 12px 24px; border: none; border-radius: 8px; background: #ff6b00; color: #fff; font-weight: bold; cursor: pointer;"
+    >
+      Track Order
+    </button>
+  </div>
+
+  <div id="trackResult" style="margin-top: 16px; font-size: 15px; color: #fff;"></div>
+</section>
   </footer>
 <script src="app.js?v=9"></script>
 </body>
