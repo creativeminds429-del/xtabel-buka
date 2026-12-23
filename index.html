@@ -264,6 +264,11 @@
 </section>
   </footer>
 <script src="app.js?v=9"></script>
+<script>
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("sw.js");
+  }
+</script>
 </body>
 </html>
 

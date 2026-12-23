@@ -1,6 +1,7 @@
 {
   "name": "Xtabel Buka",
   "short_name": "Xtabel Buka",
+  "description": "Order freshly made Nigerian meals from Xtabel Buka for delivery and in-store pickup in Ikeja, Lagos.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#0f0f0f",
@@ -9,12 +10,15 @@
     {
       "src": "images/logo.png",
       "sizes": "192x192",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
     },
     {
       "src": "images/logo.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
     }
   ]
 }
+
