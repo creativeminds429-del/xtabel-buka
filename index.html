@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Xtabel Buka — Online Ordering</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Poppins:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Front Page: Vibrant Logo, Vision & Mission -->
+  <header class="hero">
+    <div class="hero-orb orb-1"></div>
+    <div class="hero-orb orb-2"></div>
+    <div class="hero-orb orb-3"></div>
+
+    <div class="hero-content">
+      <div class="hero-badge">🔥 Freshly Made Daily • Allen, Ikeja</div>
+
+      <div class="logo-ring">
+        <img src="images/logo.png" alt="Xtabel Buka Logo" class="hero-logo" />
+      </div>
+
+      <h1 class="hero-title">Xtabel Buka</h1>
+      <p class="hero-tagline">
+        Quality delicious foods, freshly prepared daily for
+        <span>Delivery</span> & <span>In-Store Pickup</span>.
+      </p>
+
+      <div class="vm-grid">
+        <div class="vm-card">
+          <div class="vm-icon">✨</div>
+          <h3>Our Vision</h3>
+          <p>
+            To be a leading provider of quality delicious foods and impeccable customer service,
+            offering versatile and flexible service with consistent presentation that leaves a
+            lasting impression.
+          </p>
+        </div>
+        <div class="vm-card">
+          <div class="vm-icon">🍲</div>
+          <h3>Our Mission</h3>
+          <p>
+            To provide exceptional value to our customers by using the freshest ingredients,
+            the best equipment, and impeccable service staff.
+          </p>
+        </div>
+      </div>
+
+      <div class="hero-actions">
+        <a href="#menu-section" class="hero-btn">View Menu & Order Now</a>
+        <a href="https://wa.me/2348162545962" target="_blank" rel="noopener" class="hero-btn-outline">
+          Chat on WhatsApp
+        </a>
+      </div>
+
+      <div class="hero-stats">
+        <div><strong>75+</strong><span>Menu Items</span></div>
+        <div><strong>27</strong><span>Lagos Delivery Areas</span></div>
+        <div><strong>Mon–Sat</strong><span>Freshly Cooked</span></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Ordering Section -->
+  <main class="container">
+    <!-- Menu Section -->
+    <section id="menu-section" class="menu-section">
+      <h2>Our Menu</h2>
+
+      <!-- Search Bar -->
+      <input
+        type="text"
+        id="search-input"
+        class="search-bar"
+        placeholder="Search for Jollof, Turkey, Egusi, Maltina..."
+        oninput="handleSearch()"
+      />
+
+      <!-- Category Filter Tabs -->
+      <div class="category-tabs">
+        <button class="tab-btn active" onclick="filterMenu('All', this)">All</button>
+        <button class="tab-btn" onclick="filterMenu('Rice & Sauces', this)">Rice & Sauces</button>
+        <button class="tab-btn" onclick="filterMenu('Combo', this)">Combo</button>
+        <button class="tab-btn" onclick="filterMenu('Yam', this)">Yam</button>
+        <button class="tab-btn" onclick="filterMenu('Proteins', this)">Proteins</button>
+        <button class="tab-btn" onclick="filterMenu('Pasta & Sides', this)">Pasta & Sides</button>
+        <button class="tab-btn" onclick="filterMenu('Pastries', this)">Pastries</button>
+        <button class="tab-btn" onclick="filterMenu('Soups & Swallows', this)">Soups & Swallows</button>
+        <button class="tab-btn" onclick="filterMenu('Beans', this)">Beans</button>
+        <button class="tab-btn" onclick="filterMenu('Bread', this)">Bread</button>
+        <button class="tab-btn" onclick="filterMenu('Drinks', this)">Drinks</button>
+        <button class="tab-btn" onclick="filterMenu('Fresh Juice', this)">Fresh Juice</button>
+      </div>
+
+      <div id="menu-list" class="menu-grid"></div>
+    </section>
+
+    <!-- Order Summary / Cart -->
+    <aside class="cart-section">
+      <h2>Your Order</h2>
+      <div id="cart-items">
+        <p class="empty-msg">Your cart is empty.</p>
+      </div>
+
+      <hr />
+
+      <!-- Delivery vs In-Store Pickup -->
+      <div class="fulfillment-toggle">
+        <button type="button" id="btn-delivery" class="toggle-btn active" onclick="setMode('delivery')">Delivery</button>
+        <button type="button" id="btn-pickup" class="toggle-btn" onclick="setMode('pickup')">In-Store Pickup</button>
+      </div>
+
+      <!-- Delivery Location Box -->
+      <div id="delivery-box" class="input-group">
+        <label for="location-select">Select Delivery Location:</label>
+        <select id="location-select" onchange="updateCart()">
+          <option value="0" data-area="">-- Choose Area --</option>
+          <option value="800" data-area="Allen">Allen (₦800)</option>
+          <option value="1000" data-area="Aromire">Aromire (₦1,000)</option>
+          <option value="1200" data-area="Abiodun Oshowole">Abiodun Oshowole (₦1,200)</option>
+          <option value="1200" data-area="Amure">Amure (₦1,200)</option>
+          <option value="1300" data-area="Opebi">Opebi (₦1,300)</option>
+          <option value="1500" data-area="Ikeja Computer Village">Ikeja Computer Village (₦1,500)</option>
+          <option value="1500" data-area="Oregun">Oregun (₦1,500)</option>
+          <option value="2500" data-area="Ojota">Ojota (₦2,500)</option>
+          <option value="2800" data-area="Ikeja GRA">Ikeja GRA (₦2,800)</option>
+          <option value="3000" data-area="Agege">Agege (₦3,000)</option>
+          <option value="3000" data-area="Ketu">Ketu (₦3,000)</option>
+          <option value="3000" data-area="Magodo Shangisha">Magodo Shangisha (₦3,000)</option>
+          <option value="3000" data-area="Ogba">Ogba (₦3,000)</option>
+          <option value="3200" data-area="Berger">Berger (₦3,200)</option>
+          <option value="3200" data-area="Maryland">Maryland (₦3,200)</option>
+          <option value="3200" data-area="Oshodi">Oshodi (₦3,200)</option>
+          <option value="3500" data-area="Iju Ishaga">Iju Ishaga (₦3,500)</option>
+          <option value="3500" data-area="Olowora">Olowora (₦3,500)</option>
+          <option value="4000" data-area="Ipaja">Ipaja (₦4,000)</option>
+          <option value="4500" data-area="Abule Egba">Abule Egba (₦4,500)</option>
+          <option value="5000" data-area="Ayobo">Ayobo (₦5,000)</option>
+          <option value="5500" data-area="Ikotun">Ikotun (₦5,500)</option>
+          <option value="6000" data-area="Surulere">Surulere (₦6,000)</option>
+          <option value="6000" data-area="Yaba Sabo">Yaba Sabo (₦6,000)</option>
+          <option value="6500" data-area="Ikorodu">Ikorodu (₦6,500)</option>
+          <option value="8500" data-area="Lekki">Lekki (₦8,500)</option>
+          <option value="9500" data-area="Ajah">Ajah (₦9,500)</option>
+        </select>
+
+        <label for="address-input">Street Address:</label>
+        <input type="text" id="address-input" placeholder="e.g. 12 Adeboye Sholanke St" />
+      </div>
+
+      <!-- In-Store Pickup Box -->
+      <div id="pickup-box" class="pickup-note hidden">
+        <strong>Pickup Address:</strong> 7 Adeboye Sholanke St, Behind First Bank, Off Allen Avenue, Ikeja.<br />
+        <span>Transfer online now and skip the queue!</span>
+      </div>
+
+      <!-- Totals -->
+      <div class="totals">
+        <div class="row"><span>Subtotal:</span><span id="subtotal">₦0</span></div>
+        <div class="row" id="delivery-fee-row"><span>Delivery Fee:</span><span id="delivery-fee">₦0</span></div>
+        <div class="row total-row"><span>Total:</span><span id="grand-total">₦0</span></div>
+      </div>
+
+      <!-- Customer Details -->
+      <div class="input-group">
+        <input type="text" id="cust-name" placeholder="Your Full Name" />
+        <input type="email" id="cust-email" placeholder="Email Address (for receipt)" />
+        <input type="tel" id="cust-phone" placeholder="Phone Number" />
+      </div>
+
+      <!-- Moniepoint Transfer Details + Receipt Upload -->
+      <div id="moniepoint-box" class="bank-box">
+        <p class="bank-title">Transfer to Moniepoint</p>
+        <div class="bank-row"><span>Bank:</span> <strong>Moniepoint MFB</strong></div>
+        <div class="bank-row"><span>Account Name:</span> <strong>XTABEL BUKA</strong></div>
+        <div class="bank-row">
+          <span>Account No:</span>
+          <strong id="mp-acct-num">5499276472</strong>
+          <button type="button" class="copy-btn" onclick="copyAccountNumber()">Copy</button>
+        </div>
+        <p class="bank-note">Transfer the exact total above, upload your receipt screenshot below, then send your order on WhatsApp.</p>
+
+        <!-- Transfer Receipt Upload -->
+        <div class="receipt-upload">
+          <label for="receipt-input">Upload Transfer Receipt (Screenshot):</label>
+          <input
+            type="file"
+            id="receipt-input"
+            accept="image/*,.pdf"
+            onchange="previewReceipt(event)"
+          />
+          <div id="receipt-preview" class="receipt-preview hidden">
+            <img id="receipt-img" alt="Transfer receipt preview" />
+            <p id="receipt-filename"></p>
+          </div>
+        </div>
+      </div>
+
+      <button id="main-pay-btn" class="pay-btn" onclick="placeOrder()">I Have Transferred — Send Order</button>
+      <p id="order-status" class="status-msg"></p>
+      <div id="whatsapp-action"></div>
+    </aside>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="footer-container">
+      <div class="footer-col">
+        <h3>Xtabel Buka</h3>
+        <p>Quality delicious foods, freshly prepared daily with the freshest ingredients and impeccable service.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Visit Us</h4>
+        <p>7 Adeboye Sholanke Street,<br />Behind First Bank, Off Allen Avenue,<br />Ikeja, Lagos.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Opening Hours</h4>
+        <p>Mon – Fri: 8:00 AM – 8:00 PM<br />Sat: 9:00 AM – 8:00 PM</p>
+      </div>
+      <div class="footer-col">
+        <h4>Contact & Orders</h4>
+        <p>
+          Phone: <a href="tel:08162545962">08162545962</a><br />
+          <a href="https://wa.me/2348162545962" target="_blank" rel="noopener" class="footer-wa-link">Chat on WhatsApp</a>
+        </p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2026 Xtabel Buka. All rights reserved.</p>
+    </div>
+  </footer>
+<script src="app.js?v=9"></script>
+</body>
+</html>
+

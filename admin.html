@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Xtabel Buka — Kitchen Admin</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: #f4f4f6; color: #1f2937; }
+    header { background: #111827; color: #fff; padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; }
+    header h1 { margin: 0; font-size: 1.1rem; }
+    .container { max-width: 720px; margin: 0 auto; padding: 16px; }
+    .pin-box { background: #fff; padding: 24px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); text-align: center; margin-top: 40px; }
+    .pin-box input { font-size: 1.4rem; padding: 10px; width: 160px; text-align: center; letter-spacing: 6px; border: 2px solid #d1d5db; border-radius: 8px; margin: 12px 0; }
+    .btn { background: #ea580c; color: #fff; border: none; padding: 10px 18px; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 0.95rem; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 14px; }
+    .tab { flex: 1; padding: 12px; border: none; border-radius: 8px; background: #e5e7eb; font-weight: 700; cursor: pointer; }
+    .tab.active { background: #111827; color: #fff; }
+    .hidden { display: none; }
+    .search { width: 100%; padding: 12px; border-radius: 8px; border: 1px solid #d1d5db; margin-bottom: 12px; font-size: 1rem; }
+    .item-row { background: #fff; padding: 12px 14px; border-radius: 10px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 1px 4px rgba(0,0,0,0.05); }
+    .toggle-btn { min-width: 126px; padding: 10px 14px; border: none; border-radius: 8px; font-weight: 700; color: #fff; cursor: pointer; }
+    .in-stock { background: #16a34a; }
+    .out-stock { background: #dc2626; }
+    .order-card { background: #fff; padding: 14px; border-radius: 10px; margin-bottom: 12px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
+    .order-top { display: flex; justify-content: space-between; font-weight: 700; margin-bottom: 6px; }
+    .order-meta { font-size: 0.9rem; color: #4b5563; margin-bottom: 8px; white-space: pre-line; }
+    .status-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+    .status-btn { padding: 8px 10px; border: 1px solid #d1d5db; border-radius: 6px; background: #f9fafb; font-size: 0.82rem; font-weight: 600; cursor: pointer; }
+    .status-btn.current { background: #111827; color: #fff; border-color: #111827; }
+    .refresh-btn { background: #374151; color: #fff; border: none; padding: 7px 12px; border-radius: 6px; cursor: pointer; font-size: 0.85rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Xtabel Buka — Kitchen Admin</h1>
+    <button class="refresh-btn hidden" id="refresh-btn" onclick="loadCurrentTab()">Refresh</button>
+  </header>
+
+  <div class="container">
+    <div id="pin-screen" class="pin-box">
+      <h2>Enter Staff PIN</h2>
+      <input type="password" id="pin-input" maxlength="6" placeholder="••••" />
+      <br />
+      <button class="btn" onclick="unlockAdmin()">Unlock Dashboard</button>
+      <p id="pin-error" style="color:#dc2626;margin-top:10px;"></p>
+    </div>
+
+    <div id="admin-app" class="hidden">
+      <div class="tabs">
+        <button class="tab active" id="tab-stock" onclick="switchTab('stock')">Stock Toggles</button>
+        <button class="tab" id="tab-orders" onclick="switchTab('orders')">Live Orders</button>
+      </div>
+
+      <div id="panel-stock">
+        <input type="text" class="search" id="stock-search" placeholder="Search meal (e.g. Jollof, Chicken)..." oninput="renderStock()" />
+        <div id="stock-list">Loading menu...</div>
+      </div>
+
+      <div id="panel-orders" class="hidden">
+        <div id="orders-list">Loading orders...</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = "https://script.google.com/macros/s/AKfycbyDl3-BPgnKBWgD3_PglcngdyDhRZTMgD5hv9R8RKinq4HDOUoPKFJpLtTg-RbijYbU/exec";
+    let staffPin = "";
+    let activeTab = "stock";
+    let menuData = [];
+
+    function unlockAdmin() {
+      const pin = document.getElementById("pin-input").value.trim();
+      if (!pin) return;
+      staffPin = pin;
+      document.getElementById("pin-error").textContent = "Checking PIN...";
+      fetch(`${API_URL}?action=admin_menu&pin=${encodeURIComponent(staffPin)}&t=${Date.now()}`)
+        .then(r => r.json())
+        .then(data => {
+          if (data.error) {
+            document.getElementById("pin-error").textContent = "Wrong PIN. Try again.";
+            return;
+          }
+          menuData = data.items || [];
+          document.getElementById("pin-screen").classList.add("hidden");
+          document.getElementById("admin-app").classList.remove("hidden");
+          document.getElementById("refresh-btn").classList.remove("hidden");
+          renderStock();
+        })
+        .catch(() => {
+          document.getElementById("pin-error").textContent = "Network error. Try again.";
+        });
+    }
+
+    function switchTab(tab) {
+      activeTab = tab;
+      document.getElementById("tab-stock").classList.toggle("active", tab === "stock");
+      document.getElementById("tab-orders").classList.toggle("active", tab === "orders");
+      document.getElementById("panel-stock").classList.toggle("hidden", tab !== "stock");
+      document.getElementById("panel-orders").classList.toggle("hidden", tab !== "orders");
+      loadCurrentTab();
+    }
+
+    function loadCurrentTab() {
+      if (activeTab === "stock") loadStock();
+      else loadOrders();
+    }
+
+    function loadStock() {
+      fetch(`${API_URL}?action=admin_menu&pin=${encodeURIComponent(staffPin)}&t=${Date.now()}`)
+        .then(r => r.json())
+        .then(data => {
+          menuData = data.items || [];
+          renderStock();
+        });
+    }
+
+    function renderStock() {
+      const q = document.getElementById("stock-search").value.trim().toLowerCase();
+      const filtered = menuData.filter(i => i.name.toLowerCase().includes(q));
+      document.getElementById("stock-list").innerHTML = filtered.map(item => `
+        <div class="item-row">
+          <div>
+            <strong>${item.name}</strong><br />
+            <small style="color:#6b7280">ID: ${item.id}</small>
+          </div>
+          <button
+            class="toggle-btn ${item.inStock ? 'in-stock' : 'out-stock'}"
+            onclick="toggleItem(${item.id}, ${!item.inStock}, this)"
+          >
+            ${item.inStock ? 'IN STOCK' : 'OUT OF STOCK'}
+          </button>
+        </div>
+      `).join("");
+    }
+
+    async function toggleItem(id, newState, btn) {
+      btn.disabled = true;
+      btn.textContent = "Saving...";
+      try {
+        await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "toggle_stock", pin: staffPin, id, inStock: newState })
+        });
+        const item = menuData.find(i => i.id === id);
+        if (item) item.inStock = newState;
+        renderStock();
+      } catch {
+        alert("Could not update stock. Check internet and try again.");
+        btn.disabled = false;
+      }
+    }
+
+    function loadOrders() {
+      const list = document.getElementById("orders-list");
+      list.innerHTML = "Loading recent orders...";
+      fetch(`${API_URL}?action=admin_orders&pin=${encodeURIComponent(staffPin)}&t=${Date.now()}`)
+        .then(r => r.json())
+        .then(data => {
+          const orders = data.orders || [];
+          if (!orders.length) {
+            list.innerHTML = "<p>No orders logged yet.</p>";
+            return;
+          }
+          const statuses = ["Pending", "Cooking", "Out for Delivery", "Completed"];
+          list.innerHTML = orders.map(o => `
+            <div class="order-card">
+              <div class="order-top">
+                <span>${o.orderId} — ${o.customerName}</span>
+                <span>₦${Number(o.total || 0).toLocaleString()}</span>
+              </div>
+              <div class="order-meta">${o.dateTime} | ${o.mode}${o.area ? " (" + o.area + ")" : ""} | ${o.phone}
+${o.items}
+${o.address ? "Address: " + o.address : ""}</div>
+              <div class="status-row">
+                ${statuses.map(st => `
+                  <button
+                    class="status-btn ${o.status === st ? 'current' : ''}"
+                    onclick="setOrderStatus('${o.orderId}', '${st}')"
+                  >${st}</button>
+                `).join("")}
+              </div>
+            </div>
+          `).join("");
+        });
+    }
+
+    async function setOrderStatus(orderId, status) {
+      await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action: "update_status", pin: staffPin, orderId, status })
+      });
+      loadOrders();
+    }
+  </script>
+</body>
+</html>
