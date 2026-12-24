@@ -94,6 +94,15 @@ const menuItems = [
   { id: 72, name: "Orange Fresh Juice", category: "Fresh Juice", price: 3200 },
   { id: 73, name: "Pineapple Fresh Juice", category: "Fresh Juice", price: 3000 },
   { id: 74, name: "Water Melon Juice", category: "Fresh Juice", price: 3000 },
+    {
+    id: 75,
+    name: "Takeaway Pack",
+    category: "Sides",
+    price: 400,
+    description: "Disposable food takeaway pack (required for orders).",
+    image: "images/takeaway-pack.jpg"
+  },
+
 ];
 
 const RESTAURANT_WHATSAPP = "2348162545962";
@@ -329,7 +338,6 @@ function buildWhatsAppUrl(
 
   return `https://wa.me/${RESTAURANT_WHATSAPP}?text=${encodeURIComponent(message)}`;
 }
-
 async function placeOrder() {
   const items = Object.values(cart);
   const name = document.getElementById("cust-name").value.trim();
@@ -376,16 +384,31 @@ async function placeOrder() {
       receiptLine = `Payment Receipt: ${receiptFile.name} (attach screenshot in WhatsApp)`;
     }
   } else {
-    const proceed = confirm(
-      "You haven't uploaded a transfer receipt yet. Click OK to continue to WhatsApp anyway, or Cancel to upload it first."
-    );
-    if (!proceed) return;
+    alert("Please upload your transfer receipt screenshot before placing your order.");
+    return;
   }
-
   const subtotal = items.reduce((sum, item) => sum + item.price * item.qty, 0);
   const grandTotal = subtotal + deliveryFee;
   const orderId = "XB-" + Math.floor(1000 + Math.random() * 9000);
   const itemsText = items.map((i) => `${i.qty}x ${i.name}`).join(", ");
+  const packRequiredCategories = ["rice", "sauce", "yam", "pasta"];
+
+  const needsTakeawayPack = items.some((item) => {
+    const cat = (item.category || "").toLowerCase();
+    const name = (item.name || "").toLowerCase();
+    return packRequiredCategories.some(
+      (keyword) => cat.includes(keyword) || name.includes(keyword)
+    );
+  });
+
+  const hasTakeawayPack = items.some((item) =>
+    (item.name || "").toLowerCase().includes("takeaway pack")
+  );
+
+  if (needsTakeawayPack && !hasTakeawayPack) {
+    alert("Please add a Takeaway Pack (₦400) to your cart for Rice & Sauces, Yam, or Pasta orders.");
+    return;
+  }
 
   // Log order into Google Sheet Orders tab (triggers Order Received email via Code.gs)
     fetch(STOCK_API_URL, {
@@ -455,7 +478,7 @@ async function trackOrder() {
   result.innerHTML = "Checking order status...";
   try {
     const res = await fetch(
-      `${STOCK_API_URL}?action=lookup&orderId=${encodeURIComponent(orderId)}&t=${Date.now()}`,
+      `${STOCK_API_URL}?action=track_order&orderId=${encodeURIComponent(orderId)}&t=${Date.now()}`,
       { cache: "no-store" }
     );
     const data = await res.json();
@@ -481,3 +504,4 @@ async function trackOrder() {
     result.innerHTML = `<span style="color:#dc2626;">Could not check status right now.</span>`;
   }
 }
+  
