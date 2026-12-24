@@ -388,11 +388,12 @@ async function placeOrder() {
   const itemsText = items.map((i) => `${i.qty}x ${i.name}`).join(", ");
 
   // Log order into Google Sheet Orders tab (triggers Order Received email via Code.gs)
-  fetch(STOCK_API_URL, {
+    fetch(STOCK_API_URL, {
     method: "POST",
+    mode: "no-cors",
     headers: { "Content-Type": "text/plain;charset=utf-8" },
     body: JSON.stringify({
-      action: "new_order",
+      action: "place_order",
       orderId,
       name,
       phone,
@@ -400,14 +401,13 @@ async function placeOrder() {
       mode: currentMode,
       area: selectedArea,
       address,
-      itemsText,
+      items: itemsText,
       subtotal,
       deliveryFee,
-      grandTotal,
+      total: grandTotal,
       receiptUrl,
     }),
   }).catch((err) => console.warn("Could not log order to sheet:", err));
-
   const waUrl = buildWhatsAppUrl(
     orderId,
     items,
