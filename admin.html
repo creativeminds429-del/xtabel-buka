@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <link rel="manifest" href="manifest.json" />
+  <link rel="manifest" href="manifest.json" />
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Xtabel Buka — Kitchen Admin</title>
@@ -141,6 +141,7 @@
       try {
         await fetch(API_URL, {
           method: "POST",
+          mode: "no-cors",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify({ action: "toggle_stock", pin: staffPin, id, inStock: newState })
         });
@@ -151,6 +152,38 @@
         alert("Could not update stock. Check internet and try again.");
         btn.disabled = false;
       }
+    }
+
+    function formatWaPhone(phone) {
+      let digits = String(phone || "").replace(/\D/g, "");
+      if (digits.startsWith("0") && digits.length === 11) {
+        digits = "234" + digits.slice(1);
+      } else if (digits.length === 10) {
+        digits = "234" + digits;
+      }
+      return digits;
+    }
+
+    function buildWhatsAppButton(o) {
+      const waPhone = formatWaPhone(o.phone);
+      if (!waPhone) return "";
+
+      const name = o.customerName || "there";
+      const statusText = String(o.status || "Pending").trim();
+      const statusLower = statusText.toLowerCase();
+
+      let waMessage = `Hi ${name}, this is Xtabel Buka regarding your order ${o.orderId} (${statusText}).`;
+      if (statusLower === "pending" || statusLower === "received") {
+        waMessage = `Hi ${name}, we've received your Xtabel Buka order ${o.orderId}! Items: ${o.items}. Total: ₦${Number(o.total || 0).toLocaleString()}. We'll update you once it's ready.`;
+      } else if (statusLower === "cooking") {
+        waMessage = `Hi ${name}, your Xtabel Buka order ${o.orderId} is now cooking! We'll let you know as soon as it's on the way.`;
+      } else if (statusLower === "out for delivery" || statusLower === "ready") {
+        waMessage = `Hi ${name}, great news! Your Xtabel Buka order ${o.orderId} is now ${statusText}.`;
+      } else if (statusLower === "completed" || statusLower === "delivered") {
+        waMessage = `Hi ${name}, your Xtabel Buka order ${o.orderId} is Completed! Thank you for ordering with us.`;
+      }
+
+      return `<a href="https://wa.me/${waPhone}?text=${encodeURIComponent(waMessage)}" target="_blank" rel="noopener" style="display:inline-block;margin-top:10px;padding:8px 12px;background:#25D366;color:#fff;font-weight:600;border-radius:6px;text-decoration:none;font-size:0.85rem;">WhatsApp Customer</a>`;
     }
 
     function loadOrders() {
@@ -182,18 +215,24 @@ ${o.address ? "Address: " + o.address : ""}</div>
                   >${st}</button>
                 `).join("")}
               </div>
+              ${buildWhatsAppButton(o)}
             </div>
           `).join("");
         });
     }
 
     async function setOrderStatus(orderId, status) {
-      await fetch(API_URL, {
-        method: "POST",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({ action: "update_status", pin: staffPin, orderId, status })
-      });
-      loadOrders();
+      try {
+        await fetch(API_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "update_status", pin: staffPin, orderId, status })
+        });
+        setTimeout(loadOrders, 800);
+      } catch {
+        alert("Could not update order status. Check internet and try again.");
+      }
     }
   </script>
 </body>

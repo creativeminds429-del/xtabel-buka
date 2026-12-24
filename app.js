@@ -368,7 +368,7 @@ async function placeOrder() {
 
   if (receiptFile) {
     try {
-      status.textContent = "Uploading receipt... please wait.";
+      if (status) status.textContent = "Uploading receipt... please wait.";
       receiptUrl = await uploadReceiptToCloud(receiptFile);
       receiptLine = `Payment Receipt: ${receiptUrl}`;
     } catch (err) {
@@ -387,7 +387,7 @@ async function placeOrder() {
   const orderId = "XB-" + Math.floor(1000 + Math.random() * 9000);
   const itemsText = items.map((i) => `${i.qty}x ${i.name}`).join(", ");
 
-  // Log order into Google Sheet Orders tab
+  // Log order into Google Sheet Orders tab (triggers Order Received email via Code.gs)
   fetch(STOCK_API_URL, {
     method: "POST",
     headers: { "Content-Type": "text/plain;charset=utf-8" },
@@ -422,12 +422,18 @@ async function placeOrder() {
     receiptLine
   );
 
-  status.textContent = `Order ${orderId} ready! Opening WhatsApp...`;
-  waContainer.innerHTML = `<a href="${waUrl}" target="_blank" rel="noopener" class="whatsapp-btn">Send Order & Receipt on WhatsApp</a>`;
-  window.open(waUrl, "_blank");
+  if (status) {
+    status.textContent = `Order ${orderId} confirmed! A confirmation email has been sent to ${email}. Redirecting to WhatsApp...`;
+  }
+  if (waContainer) {
+    waContainer.innerHTML = `<a href="${waUrl}" target="_blank" rel="noopener" class="whatsapp-btn">Send Order & Receipt on WhatsApp</a>`;
+  }
 
   cart = {};
   updateCart();
+
+  // Direct redirect avoids pop-up blockers on mobile & desktop
+  window.location.href = waUrl;
 }
 
 async function trackOrder() {
